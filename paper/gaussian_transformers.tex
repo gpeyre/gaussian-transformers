@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{hyperref}
+
+\title{Gaussian Dynamics for Two Transformer-Type Attention Fields}
+\date{\today}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\mathrm{tr}}
+
+\begin{document}
+\maketitle
+
+We consider particle dynamics
+\[
+\dot x(t)=v[\mu(t)](x(t)),
+\]
+where $\mu(t)$ is the law of particles in $\R^d$. At the PDE level this is
+\begin{equation}
+\partial_t \mu + \nabla\!\cdot\!\left(\mu\,v[\mu]\right)=0.
+\label{eq:continuity}
+\end{equation}
+
+\section*{Two attention fields}
+Let $A,B,V\in\R^{d\times d}$, and assume $B$ is symmetric. We study:
+\begin{align*}
+\Phi[\mu](x)
+&:=\frac{\int e^{\langle Ax,y\rangle}\,Vy\,d\mu(y)}{\int e^{\langle Ax,y\rangle}\,d\mu(y)},\\
+\Psi[\mu](x)
+&:=\frac{\int e^{\langle B(x-y),x-y\rangle}\,V(x-y)\,d\mu(y)}{\int e^{\langle B(x-y),x-y\rangle}\,d\mu(y)}.
+\end{align*}
+
+\section*{Gaussian closure and affine formulas}
+Take $\mu=\mathcal N(m,C)$ with $C\succ 0$.
+
+\paragraph{Classical attention $\Phi$.}
+Using exponential tilting of a Gaussian,
+\[
+\frac{\int e^{\langle Ax,y\rangle} y\,d\mu(y)}{\int e^{\langle Ax,y\rangle} d\mu(y)}
+= m + C A^\top x.
+\]
+Hence
+\begin{equation}
+\Phi[\mu](x)=V\,m + VCA^\top x,
+\label{eq:phi-affine}
+\end{equation}
+which is affine in $x$.
+
+\paragraph{Convolutive attention $\Psi$.}
+Let $z=x-y$. Then $z\sim\mathcal N(x-m,C)$, and
+\[
+-\tfrac12(z-(x-m))^\top C^{-1}(z-(x-m)) + z^\top B z
+= -\tfrac12 z^\top (C^{-1}-2B) z + z^\top C^{-1}(x-m) + \text{cst}.
+\]
+If $C^{-1}-2B\succ0$ (equivalently $I-2CB\succ0$), the tilted mean is
+\[
+\bar z = (C^{-1}-2B)^{-1}C^{-1}(x-m)=(I-2CB)^{-1}(x-m).
+\]
+Therefore
+\begin{equation}
+\Psi[\mu](x)=V(I-2CB)^{-1}(x-m),
+\label{eq:psi-affine}
+\end{equation}
+again affine in $x$.
+
+\section*{Covariance ODE for centered data}
+Assume $m(0)=0$. In both cases the velocity is linear in $x$:
+\[
+\dot X_t = M(C_t) X_t,
+\]
+with $M(C)=VCA^\top$ for $\Phi$, and $M(C)=V(I-2CB)^{-1}$ for $\Psi$.
+Then $m_t=\mathbb E[X_t]$ stays zero and
+\[
+\dot C_t = M(C_t)C_t + C_t M(C_t)^\top.
+\]
+Hence:
+\begin{align}
+\text{(Phi)}\qquad
+\dot C
+&= VCA^\top C + CAV^\top C,
+\label{eq:C-phi}\\
+\text{(Psi)}\qquad
+\dot C
+&= V(I-2CB)^{-1}C + C(I-2BC)^{-1}V^\top.
+\end{align}
+For symmetric $V$ and $A$, \eqref{eq:C-phi} becomes
+\[
+\dot C = VCA C + C A C V.
+\]
+
+\paragraph{Specialization $A=I$ and $V=\varepsilon I$, $\varepsilon\in\{+1,-1\}$.}
+In the $\Phi$ case,
+\[
+M(C)=VCA^\top=\varepsilon C,
+\]
+so
+\[
+\dot C = M(C)C + C M(C)^\top
+= \varepsilon C^2 + \varepsilon C^2
+=2\varepsilon C^2.
+\]
+Therefore:
+\[
+\varepsilon=+1:\quad \dot C = 2C^2,
+\qquad
+\varepsilon=-1:\quad \dot C = -2C^2.
+\]
+
+This Riccati-type matrix ODE admits a closed form. Let $C_0=C(0)\succ0$. Then
+\[
+\frac{d}{dt}\,C^{-1}(t)
+=-C^{-1}(t)\dot C(t)C^{-1}(t)
+=-2\varepsilon I,
+\]
+hence
+\[
+C^{-1}(t)=C_0^{-1}-2\varepsilon t\,I,
+\qquad
+C(t)=\big(C_0^{-1}-2\varepsilon t\,I\big)^{-1}.
+\]
+
+Equivalently, if $C_0=Q\operatorname{diag}(\lambda_1^0,\dots,\lambda_d^0)Q^\top$,
+\[
+C(t)=Q\operatorname{diag}(\lambda_1(t),\dots,\lambda_d(t))Q^\top,
+\qquad
+\lambda_i(t)=\frac{\lambda_i^0}{1-2\varepsilon t\,\lambda_i^0}.
+\]
+Therefore:
+\[
+\varepsilon=+1:\ \lambda_i(t)\ \text{increase and blow up at}\ t_i^\star=\frac{1}{2\lambda_i^0},
+\]
+with maximal existence time $t^\star=1/(2\lambda_{\max}(C_0))$, while
+\[
+\varepsilon=-1:\ \lambda_i(t)=\frac{\lambda_i^0}{1+2t\,\lambda_i^0}\downarrow 0
+\quad\text{as }t\to\infty.
+\]
+
+These finite-dimensional ODEs provide a closed Gaussian dynamics for \eqref{eq:continuity}.
+
+\end{document}
